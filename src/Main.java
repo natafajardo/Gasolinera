@@ -122,10 +122,13 @@ public class Main {
                         almacenamiento,
                         clienteGestor
                 );
+        EstacionGestor estacionGestor =
+                new EstacionGestor(almacenamiento);
         Menu menu =
                 new Menu(
                         clienteGestor,
-                        pagoGestor
+                        pagoGestor,
+                        estacionGestor
                 );
 
         menu.iniciar();

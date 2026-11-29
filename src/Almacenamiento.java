@@ -10,4 +10,17 @@ public interface Almacenamiento {
     List<Pago> cargarPagos() throws IOException;
 
     void guardarPagos(List<Pago> pagos) throws IOException;
+
+    default EstacionesDatos cargarEstaciones() throws IOException {
+        return new EstacionesDatos(
+                new java.util.ArrayList<>(),
+                new java.util.ArrayList<>(),
+                new java.util.ArrayList<>());
+    }
+
+    default void guardarEstaciones(EstacionesDatos datos)
+            throws IOException {
+        throw new UnsupportedOperationException(
+                "Este almacenamiento no admite estaciones.");
+    }
 }

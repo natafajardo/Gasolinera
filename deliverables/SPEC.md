@@ -140,3 +140,18 @@ Durante cada ejecución RPI:
 1. Identificar los entregables afectados.
 2. Incluir su actualización en el plan.
 3. Actualizar únicamente las secciones correspondientes al requerimiento actual
+
+## Carga inicial de datos
+
+- Mantener todos los datos de ejemplo en sql/03_datos.sql.
+- Incorporar los datos correspondientes a cada requerimiento durante su implementación RPI.
+- Conservar los datos generados anteriormente.
+- Incluir al menos cinco registros por tabla principal, salvo excepciones justificadas.
+- Incluir al menos diez líneas de venta distribuidas entre varios tickets.
+- Respetar el orden de inserción según las claves foráneas.
+- Utilizar datos ficticios, realistas y sencillos.
+- Incluir casos que permitan comprobar las reglas de negocio.
+- No desactivar las claves foráneas.
+- Identificar los datos cuya creación dependa de requerimientos todavía pendientes.
+- No realizar operaciones de carga mediante JDBC durante la fase 1.
+- Garantizar que, al completar todos los requerimientos, los scripts puedan ejecutarse sobre una base de datos vacía.

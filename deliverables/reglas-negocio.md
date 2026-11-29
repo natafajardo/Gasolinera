@@ -1,0 +1,16 @@
+# Reglas de negocio
+
+| Regla | Requerimiento | Mecanismo | Estado |
+|---|---|---|---|
+| El código de estación es único | 01 | Validación de `EstacionGestor` y PK SQL | Implementada |
+| La ficha es obligatoria y pertenece a una sola estación | 01 | Alta conjunta, validación Java, FK y `UNIQUE` SQL | Implementada |
+| El código de ficha es único | 01 | Validación Java y PK SQL | Implementada |
+| La ficha conserva serie, siguiente número y texto al pie separados | 01 | `FichaFacturacion` y tabla propia | Implementada |
+| El código de equipo es único globalmente | 01 | Validación Java y PK SQL | Implementada |
+| El número visible solo es único dentro de su estación | 01 | Validación Java y `UNIQUE(codigo_estacion, numero_visible)` | Implementada |
+| Un surtidor pertenece a una estación | 01 | Validación Java y FK SQL | Implementada |
+| Un surtidor averiado conserva su adscripción | 01 | Cambio de estado sin borrar la relación | Implementada |
+| Una estación confirmada tiene al menos un surtidor | 01 | Alta conjunta en `EstacionGestor`; consulta de comprobación SQL | Implementada en Java; SQL directo requiere el procedimiento de alta |
+| No se retira el último surtidor | 01 | Validación Java y trigger `impedir_ultimo_surtidor` | Implementada |
+
+La fase actual no usa JDBC para estas operaciones. Las restricciones SQL se apoyan en claves, unicidades, `CHECK`, claves foráneas y el trigger indicado; las reglas de alta conjunta y consistencia del conjunto se controlan adicionalmente en Java.
