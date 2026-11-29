@@ -1,6 +1,6 @@
 # Base de datos MySQL con Docker Compose
 
-El servicio `mysql` utiliza MySQL 8.4, crea la base de datos `gasolinera` y conserva los datos en el volumen Docker `mysql_data`.
+El servicio `mysql` utiliza MySQL 8.4, crea la base de datos `gasolinera` y conserva los datos en el volumen Docker `mysql_data`. También se incluye Adminer, una interfaz web open source y ligera para administrar MySQL.
 
 ## Puesta en marcha
 
@@ -17,6 +17,8 @@ docker compose up -d
 docker compose ps
 docker compose logs -f mysql
 ```
+
+Adminer queda disponible en `http://localhost:${ADMINER_PORT}` (por defecto, `http://localhost:8080`). En el formulario de acceso utiliza `mysql` como servidor, junto con `MYSQL_USER`, `MYSQL_PASSWORD` y `MYSQL_DATABASE` de `.env`.
 
 Los scripts `.sql` de `sql/` se ejecutan automáticamente, en orden alfabético, solo al inicializar el volumen por primera vez. Para conectarse desde el equipo anfitrión se puede usar `localhost`, el puerto indicado por `MYSQL_PORT`, el usuario `MYSQL_USER` y la base `MYSQL_DATABASE`.
 

@@ -1,0 +1,5 @@
+{
+  "estaciones": [{"codigo":"E901","nombreComercial":"Estación Prueba","direccion":"Calle Mayor 1","telefono":"600000901","fechaApertura":"2024-01-01"},{"codigo":"E988","nombreComercial":"prueba2","direccion":"calle anna frank","telefono":"56789","fechaApertura":"2026-11-29"}],
+  "fichas": [{"codigo":"F901","estacionCodigo":"E901","serieTickets":"T","siguienteNumero":1,"textoPie":"Gracias por su visita"},{"codigo":"34","estacionCodigo":"E988","serieTickets":"t","siguienteNumero":1,"textoPie":"gracias"}],
+  "surtidores": [{"codigoEquipo":"EQ902","estacionCodigo":"E901","numeroVisible":2,"combustible":"gasoleo A","estadoServicio":"AVERIADO"},{"codigoEquipo":"e33","estacionCodigo":"E988","numeroVisible":4,"combustible":"gasolina 95","estadoServicio":"activo"}]
+}

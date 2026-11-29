@@ -11,10 +11,12 @@ public class AlmacenamientoJSON implements Almacenamiento {
 
     private final Path archivoClientes;
     private final Path archivoPagos;
+    private final Path archivoEstaciones;
 
     public AlmacenamientoJSON(Path carpeta) {
         this.archivoClientes = carpeta.resolve("clientes.json");
         this.archivoPagos = carpeta.resolve("pagos.json");
+        this.archivoEstaciones = carpeta.resolve("estaciones.json");
     }
 
     @Override
@@ -83,6 +85,41 @@ public class AlmacenamientoJSON implements Almacenamiento {
         );
     }
 
+    @Override
+    public EstacionesDatos cargarEstaciones() throws IOException {
+
+        if (!Files.exists(archivoEstaciones)) {
+            return new EstacionesDatos(
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>());
+        }
+
+        String contenido = Files.readString(
+                archivoEstaciones,
+                StandardCharsets.UTF_8);
+
+        if (contenido.trim().isEmpty()) {
+            throw new IOException("El archivo de estaciones está vacío.");
+        }
+
+        return JsonTraductor.jsonAEstaciones(contenido);
+    }
+
+    @Override
+    public void guardarEstaciones(EstacionesDatos datos)
+            throws IOException {
+
+        crearCarpetaSiNoExiste();
+
+        String json = JsonTraductor.estacionesAJson(datos);
+
+        Files.writeString(
+                archivoEstaciones,
+                json,
+                StandardCharsets.UTF_8);
+    }
+
     private void crearCarpetaSiNoExiste() throws IOException {
 
         Path carpeta = archivoClientes.getParent();
@@ -98,5 +135,9 @@ public class AlmacenamientoJSON implements Almacenamiento {
 
     public Path getArchivoPagos() {
         return archivoPagos;
+    }
+
+    public Path getArchivoEstaciones() {
+        return archivoEstaciones;
     }
 }

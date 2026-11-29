@@ -4,6 +4,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Menu {
@@ -11,6 +12,7 @@ public class Menu {
     private final Scanner scanner;
     private final ClienteGestor clienteGestor;
     private final PagoGestor pagoGestor;
+    private final EstacionGestor estacionGestor;
 
     private static final DateTimeFormatter
             FORMATO_FECHA =
@@ -21,7 +23,8 @@ public class Menu {
 
     public Menu(
             ClienteGestor clienteGestor,
-            PagoGestor pagoGestor) {
+            PagoGestor pagoGestor,
+            EstacionGestor estacionGestor) {
 
         this.scanner =
                 new Scanner(System.in);
@@ -31,6 +34,9 @@ public class Menu {
 
         this.pagoGestor =
                 pagoGestor;
+
+        this.estacionGestor =
+                estacionGestor;
     }
 
     public void iniciar() {
@@ -65,6 +71,22 @@ public class Menu {
 
                 case 5:
                     listarPagos();
+                    break;
+
+                case 6:
+                    registrarEstacion();
+                    break;
+
+                case 7:
+                    listarEstaciones();
+                    break;
+
+                case 8:
+                    cambiarEstadoSurtidor();
+                    break;
+
+                case 9:
+                    retirarSurtidor();
                     break;
 
                 case 0:
@@ -107,6 +129,18 @@ public class Menu {
 
         System.out.println(
                 "5. Consultar pagos");
+
+        System.out.println(
+                "6. Dar de alta estación, ficha y surtidores");
+
+        System.out.println(
+                "7. Listar estaciones y surtidores");
+
+        System.out.println(
+                "8. Cambiar estado de surtidor");
+
+        System.out.println(
+                "9. Retirar surtidor");
 
         System.out.println(
                 "0. Salir");
@@ -378,6 +412,119 @@ public class Menu {
                     pago.getLitros(),
 
                     pago.getCombustible());
+        }
+    }
+
+    private void registrarEstacion() {
+
+        System.out.println(
+                "--- ALTA CONJUNTA DE ESTACIÓN ---");
+        System.out.println(
+                "La estación se confirma junto con su ficha y al menos un surtidor.");
+
+        String codigo = leerTextoObligatorio("Código de estación: ");
+        String nombre = leerTextoObligatorio("Nombre comercial: ");
+        String direccion = leerTextoObligatorio("Dirección: ");
+        String telefono = leerTextoObligatorio("Teléfono: ");
+        LocalDate apertura = leerFecha();
+
+        String codigoFicha = leerTextoObligatorio("Código de ficha: ");
+        String serie = leerTextoObligatorio("Serie de tickets: ");
+        int siguienteNumero = leerEntero("Siguiente número de ticket: ");
+        String textoPie = leerTextoObligatorio("Texto al pie: ");
+
+        int cantidad = leerEntero("Número de surtidores: ");
+        List<Surtidor> surtidores = new ArrayList<>();
+
+        for (int i = 1; i <= cantidad; i++) {
+            System.out.println("Surtidor " + i + ":");
+            String codigoEquipo = leerTextoObligatorio("  Código de equipo: ");
+            int numeroVisible = leerEntero("  Número visible: ");
+            String combustible = leerTextoObligatorio("  Combustible: ");
+            String estado = leerTextoObligatorio(
+                    "  Estado (ACTIVO, AVERIADO, FUERA_DE_SERVICIO): ");
+
+            surtidores.add(new Surtidor(
+                    codigoEquipo, codigo, numeroVisible, combustible, estado));
+        }
+
+        try {
+            Estacion estacion = estacionGestor.registrar(
+                    codigo,
+                    nombre,
+                    direccion,
+                    telefono,
+                    apertura,
+                    new FichaFacturacion(
+                            codigoFicha,
+                            codigo,
+                            serie,
+                            siguienteNumero,
+                            textoPie),
+                    surtidores);
+
+            System.out.println(
+                    "Estación registrada correctamente: "
+                            + estacion.getCodigo());
+        } catch (RuntimeException e) {
+            System.out.println(
+                    "No se pudo registrar la estación: "
+                            + e.getMessage());
+        }
+    }
+
+    private void listarEstaciones() {
+
+        System.out.println("--- ESTACIONES Y SURTIDORES ---");
+        List<Estacion> estaciones = estacionGestor.listar();
+
+        if (estaciones.isEmpty()) {
+            System.out.println("No hay estaciones registradas.");
+            return;
+        }
+
+        for (Estacion estacion : estaciones) {
+            System.out.println(
+                    estacion.getCodigo() + " - "
+                            + estacion.getNombreComercial()
+                            + " (" + estacion.getFechaApertura() + ")");
+            System.out.println("  Dirección: " + estacion.getDireccion());
+            System.out.println("  Teléfono: " + estacion.getTelefono());
+
+            for (Surtidor surtidor : estacionGestor
+                    .listarSurtidores(estacion.getCodigo())) {
+                System.out.println(
+                        "  Surtidor " + surtidor.getNumeroVisible()
+                                + " [" + surtidor.getCodigoEquipo() + "] "
+                                + surtidor.getCombustible() + " - "
+                                + surtidor.getEstadoServicio());
+            }
+        }
+    }
+
+    private void cambiarEstadoSurtidor() {
+
+        String codigoEquipo = leerTextoObligatorio("Código de equipo: ");
+        String estado = leerTextoObligatorio(
+                "Nuevo estado (ACTIVO, AVERIADO, FUERA_DE_SERVICIO): ");
+
+        try {
+            estacionGestor.cambiarEstadoSurtidor(codigoEquipo, estado);
+            System.out.println("Estado actualizado. El surtidor sigue adscrito a su estación.");
+        } catch (RuntimeException e) {
+            System.out.println("No se pudo cambiar el estado: " + e.getMessage());
+        }
+    }
+
+    private void retirarSurtidor() {
+
+        String codigoEquipo = leerTextoObligatorio("Código de equipo: ");
+
+        try {
+            estacionGestor.retirarSurtidor(codigoEquipo);
+            System.out.println("Surtidor retirado correctamente.");
+        } catch (RuntimeException e) {
+            System.out.println("No se pudo retirar el surtidor: " + e.getMessage());
         }
     }
 

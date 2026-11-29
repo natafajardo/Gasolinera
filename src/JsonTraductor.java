@@ -66,6 +66,71 @@ public class JsonTraductor {
                 "}";
     }
 
+    public static String estacionesAJson(EstacionesDatos datos) {
+
+        StringBuilder json = new StringBuilder();
+        json.append("{\n");
+        json.append("  \"estaciones\": [");
+
+        for (int i = 0; i < datos.getEstaciones().size(); i++) {
+            if (i > 0) {
+                json.append(",");
+            }
+            json.append(estacionAJson(datos.getEstaciones().get(i)));
+        }
+
+        json.append("],\n  \"fichas\": [");
+
+        for (int i = 0; i < datos.getFichas().size(); i++) {
+            if (i > 0) {
+                json.append(",");
+            }
+            json.append(fichaAJson(datos.getFichas().get(i)));
+        }
+
+        json.append("],\n  \"surtidores\": [");
+
+        for (int i = 0; i < datos.getSurtidores().size(); i++) {
+            if (i > 0) {
+                json.append(",");
+            }
+            json.append(surtidorAJson(datos.getSurtidores().get(i)));
+        }
+
+        json.append("]\n}");
+        return json.toString();
+    }
+
+    private static String estacionAJson(Estacion estacion) {
+        return "{"
+                + "\"codigo\":\"" + escapar(estacion.getCodigo()) + "\","
+                + "\"nombreComercial\":\"" + escapar(estacion.getNombreComercial()) + "\","
+                + "\"direccion\":\"" + escapar(estacion.getDireccion()) + "\","
+                + "\"telefono\":\"" + escapar(estacion.getTelefono()) + "\","
+                + "\"fechaApertura\":\"" + estacion.getFechaApertura() + "\""
+                + "}";
+    }
+
+    private static String fichaAJson(FichaFacturacion ficha) {
+        return "{"
+                + "\"codigo\":\"" + escapar(ficha.getCodigo()) + "\","
+                + "\"estacionCodigo\":\"" + escapar(ficha.getCodigoEstacion()) + "\","
+                + "\"serieTickets\":\"" + escapar(ficha.getSerieTickets()) + "\","
+                + "\"siguienteNumero\":" + ficha.getSiguienteNumero() + ","
+                + "\"textoPie\":\"" + escapar(ficha.getTextoPie()) + "\""
+                + "}";
+    }
+
+    private static String surtidorAJson(Surtidor surtidor) {
+        return "{"
+                + "\"codigoEquipo\":\"" + escapar(surtidor.getCodigoEquipo()) + "\","
+                + "\"estacionCodigo\":\"" + escapar(surtidor.getCodigoEstacion()) + "\","
+                + "\"numeroVisible\":" + surtidor.getNumeroVisible() + ","
+                + "\"combustible\":\"" + escapar(surtidor.getCombustible()) + "\","
+                + "\"estadoServicio\":\"" + escapar(surtidor.getEstadoServicio()) + "\""
+                + "}";
+    }
+
     /*
      * Convierte un pago individual en JSON.
      */
@@ -175,6 +240,50 @@ public class JsonTraductor {
         }
 
         return pagos;
+    }
+
+    public static EstacionesDatos jsonAEstaciones(String json)
+            throws java.io.IOException {
+
+        validarInicio(json, "estaciones");
+
+        List<Estacion> estaciones = new ArrayList<>();
+        String estacionesJson = obtenerArray(json, "estaciones");
+
+        for (String objeto : separarObjetos(estacionesJson)) {
+            estaciones.add(new Estacion(
+                    obtenerTexto(objeto, "codigo"),
+                    obtenerTexto(objeto, "nombreComercial"),
+                    obtenerTexto(objeto, "direccion"),
+                    obtenerTexto(objeto, "telefono"),
+                    LocalDate.parse(obtenerTexto(objeto, "fechaApertura"))));
+        }
+
+        List<FichaFacturacion> fichas = new ArrayList<>();
+        String fichasJson = obtenerArray(json, "fichas");
+
+        for (String objeto : separarObjetos(fichasJson)) {
+            fichas.add(new FichaFacturacion(
+                    obtenerTexto(objeto, "codigo"),
+                    obtenerTexto(objeto, "estacionCodigo"),
+                    obtenerTexto(objeto, "serieTickets"),
+                    Integer.parseInt(obtenerValor(objeto, "siguienteNumero")),
+                    obtenerTexto(objeto, "textoPie")));
+        }
+
+        List<Surtidor> surtidores = new ArrayList<>();
+        String surtidoresJson = obtenerArray(json, "surtidores");
+
+        for (String objeto : separarObjetos(surtidoresJson)) {
+            surtidores.add(new Surtidor(
+                    obtenerTexto(objeto, "codigoEquipo"),
+                    obtenerTexto(objeto, "estacionCodigo"),
+                    Integer.parseInt(obtenerValor(objeto, "numeroVisible")),
+                    obtenerTexto(objeto, "combustible"),
+                    obtenerTexto(objeto, "estadoServicio")));
+        }
+
+        return new EstacionesDatos(estaciones, fichas, surtidores);
     }
 
     private static void validarInicio(
