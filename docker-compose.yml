@@ -23,18 +23,17 @@ services:
       retries: 10
       start_period: 30s
 
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: gasolinera-pgadmin
+  adminer:
+    image: adminer:latest
+    container_name: gasolinera-adminer
     restart: unless-stopped
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?Define PGADMIN_DEFAULT_EMAIL en el fichero .env}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Define PGADMIN_DEFAULT_PASSWORD en el fichero .env}
+      ADMINER_DEFAULT_SERVER: mysql
+    depends_on:
+      mysql:
+        condition: service_healthy
     ports:
-      - "${PGADMIN_PORT:-5050}:80"
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
+      - "${ADMINER_PORT:-8080}:8080"
 
 volumes:
   mysql_data:
-  pgadmin_data:
