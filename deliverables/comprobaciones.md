@@ -1,5 +1,14 @@
 # Comprobaciones
 
+## Productos
+
+- `javac -encoding UTF-8 -d .rpi/04-productos-20261201/demo-out src/*.java`: correcto.
+- `java -cp .rpi/04-productos-20261201/demo-out DemoProductos`: demuestra un envasado de dos unidades, un granel de `0.375` kg y sus importes.
+- La misma demostracion rechaza `1.5` unidades del producto envasado.
+- `sql/04_comprobaciones.sql` incluye conteo, estados, modalidades, unicidad y casos SQL invalidos comentados.
+- No se ejecutaron los scripts contra MySQL porque no se comprobo un servidor disponible en esta ejecucion.
+- No existe suite automatizada; CSV y JSON no se modificaron.
+
 ## Empleados
 
 Se debe comprobar con almacenamiento JSON aislado: alta de empleado sin funciones; varias funciones distintas simultáneas; cierre y recuperación posterior; rechazo de solapamiento; supervisión múltiple; rechazo de autosupervisión y ciclos; y recarga desde `empleados.json` sin alterar clientes, pagos ni estaciones.

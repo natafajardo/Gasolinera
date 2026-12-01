@@ -157,3 +157,28 @@ CREATE TABLE IF NOT EXISTS pagos (
     CONSTRAINT chk_pago_importe CHECK (importe > 0),
     CONSTRAINT chk_pago_litros CHECK (litros > 0)
 );
+
+CREATE TABLE IF NOT EXISTS productos (
+    referencia VARCHAR(30) NOT NULL,
+    descripcion VARCHAR(150) NOT NULL,
+    precio_vigente DECIMAL(10,2) NOT NULL,
+    estado_comercializacion VARCHAR(15) NOT NULL,
+    modalidad VARCHAR(12) NOT NULL,
+    formato_envase VARCHAR(50) NULL,
+    precision_pesada TINYINT NULL,
+    PRIMARY KEY (referencia),
+    CONSTRAINT chk_producto_precio CHECK (precio_vigente > 0),
+    CONSTRAINT chk_producto_estado CHECK
+        (estado_comercializacion IN ('ACTIVO', 'RETIRADO')),
+    CONSTRAINT chk_producto_modalidad CHECK
+        (modalidad IN ('ENVASADO', 'GRANEL')),
+    CONSTRAINT chk_producto_modalidad_datos CHECK
+        ((modalidad = 'ENVASADO'
+          AND formato_envase IS NOT NULL
+          AND TRIM(formato_envase) <> ''
+          AND precision_pesada IS NULL)
+         OR
+         (modalidad = 'GRANEL'
+          AND formato_envase IS NULL
+          AND precision_pesada BETWEEN 1 AND 6))
+);

@@ -82,3 +82,13 @@ INSERT INTO pagos
 VALUES
     (1, 1, '2026-06-01', 40.00, 25.00, 'gasolina 95'),
     (2, NULL, '2026-06-02', 30.00, 18.00, 'gasoleo A');
+
+INSERT INTO productos
+    (referencia, descripcion, precio_vigente, estado_comercializacion,
+     modalidad, formato_envase, precision_pesada)
+VALUES
+    ('CAF-250', 'Café molido', 3.25, 'ACTIVO', 'ENVASADO', '250 g', NULL),
+    ('AGU-1500', 'Agua mineral', 0.80, 'ACTIVO', 'ENVASADO', '1,5 litros', NULL),
+    ('GAL-500', 'Galletas integrales', 2.40, 'ACTIVO', 'ENVASADO', '500 g', NULL),
+    ('FSE-GR', 'Frutos secos', 12.50, 'ACTIVO', 'GRANEL', NULL, 3),
+    ('ACE-GR', 'Aceitunas a granel', 7.90, 'RETIRADO', 'GRANEL', NULL, 3);

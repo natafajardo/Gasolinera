@@ -1,5 +1,13 @@
 # Auditoría de IA
 
+## Intervención 5 — productos y modalidades
+
+- Petición realizada: implementar `requirements/04-productos.md` mediante RPI.
+- Propuesta: separar `ProductoEnvasado` y `ProductoGranel`, compartir el cálculo en `Producto` y preparar `LineaTicket` para ambas modalidades.
+- Solución aceptada: se mantienen modalidades estables, `BigDecimal`, redondeo `HALF_UP` a dos decimales y estado `RETIRADO`.
+- Motivo: permite validar cantidades específicas sin duplicar la preparación de una línea y conserva el alcance fuera de las ventas completas.
+- Verificación: compilación completa y ejecución de `DemoProductos`, incluyendo el rechazo de `1.5` unidades envasadas.
+
 ## Intervención 1 — diseño de persistencia
 
 - Petición: implementar estaciones, fichas y surtidores sin romper CSV/JSON.

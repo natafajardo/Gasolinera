@@ -73,6 +73,39 @@ SELECT id, id_cliente, importe
 FROM pagos
 WHERE id_cliente IS NULL;
 
+-- Productos: debe devolver 5, con cuatro activos y uno retirado.
+SELECT COUNT(*) AS total_productos FROM productos;
+SELECT estado_comercializacion, COUNT(*) AS total
+FROM productos
+GROUP BY estado_comercializacion
+ORDER BY estado_comercializacion;
+
+-- Debe devolver cero: cada referencia comercial es única.
+SELECT referencia, COUNT(*) AS repeticiones
+FROM productos
+GROUP BY referencia
+HAVING COUNT(*) > 1;
+
+-- Debe mostrar las dos modalidades y conservar identificable el retirado.
+SELECT referencia, modalidad, precio_vigente, estado_comercializacion,
+       formato_envase, precision_pesada
+FROM productos
+ORDER BY referencia;
+
+-- Comprobaciones de error manuales (ejecutar por separado):
+-- Precio no positivo:
+-- INSERT INTO productos
+-- VALUES ('ERR-001', 'Precio inválido', 0, 'ACTIVO', 'ENVASADO', '1 ud', NULL);
+-- Envasado sin formato:
+-- INSERT INTO productos
+-- VALUES ('ERR-002', 'Formato ausente', 1.00, 'ACTIVO', 'ENVASADO', NULL, NULL);
+-- Granel sin precisión:
+-- INSERT INTO productos
+-- VALUES ('ERR-003', 'Precisión ausente', 1.00, 'ACTIVO', 'GRANEL', NULL, NULL);
+-- Referencia duplicada:
+-- INSERT INTO productos
+-- VALUES ('CAF-250', 'Otra descripción', 4.00, 'ACTIVO', 'ENVASADO', '250 g', NULL);
+
 -- Comprobaciones de error manuales (ejecutar por separado):
 -- INSERT INTO tarjetas_fidelizacion
 -- VALUES ('CARD-006', '2026-06-01', '2026-06-02', 1);

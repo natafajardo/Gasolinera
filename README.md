@@ -1,5 +1,16 @@
 # Base de datos MySQL con Docker Compose
 
+## Demostracion de productos
+
+La validacion de productos y el calculo de importes se pueden ejecutar sin MySQL:
+
+```powershell
+javac -encoding UTF-8 -d out src/*.java
+java -cp out DemoProductos
+```
+
+La demostracion muestra un producto envasado, uno a granel, sus importes redondeados a dos decimales y el rechazo de `1.5` unidades envasadas.
+
 El servicio `mysql` utiliza MySQL 8.4, crea la base de datos `gasolinera` y conserva los datos en el volumen Docker `mysql_data`. También se incluye Adminer, una interfaz web open source y ligera para administrar MySQL.
 
 ## Puesta en marcha

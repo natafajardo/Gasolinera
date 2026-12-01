@@ -1,5 +1,13 @@
 # Modelo Java
 
+## Productos y lineas de ticket
+
+`Producto` contiene la referencia, descripcion, precio vigente y estado comun. `ProductoEnvasado` y `ProductoGranel` son modalidades concretas y estables: la primera acepta unidades enteras y conserva el formato del envase; la segunda acepta cantidades decimales hasta su precision de pesada.
+
+`ProductoGestor` comprueba la referencia comercial unica durante la demostracion. `LineaTicket` recibe un `Producto` sin preguntar por su clase concreta, valida la cantidad mediante polimorfismo y calcula el importe con `BigDecimal`, redondeado a dos decimales mediante `HALF_UP`. Asi la preparacion de una linea no duplica las decisiones de cada modalidad.
+
+La demostracion se ejecuta en `DemoProductos` sin MySQL. Los productos no se anaden al almacenamiento CSV/JSON actual; su persistencia SQL se prepara en `productos` para las operaciones de catalogo y ventas posteriores.
+
 ## Empleados, funciones y supervisión
 
 `Empleado` es inmutable y conserva identidad, incorporación, estación y supervisor actual. `FuncionEmpleado` es también inmutable y conserva el periodo y las condiciones de su tipo. `TipoFuncion` enumera las cuatro funciones actuales; los campos de condición que no corresponden al tipo quedan vacíos y el gestor valida los que sí corresponden.
