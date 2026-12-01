@@ -41,17 +41,14 @@ public class PagoGestor {
     }
 
     public Pago registrar(
-            int idCliente,
+            Integer idCliente,
             LocalDate fecha,
             BigDecimal importe,
             BigDecimal litros,
             String combustible) {
 
-        Cliente cliente =
-                clienteGestor.buscarPorId(
-                        idCliente);
-
-        if (cliente == null) {
+        // null representa una compra anónima; no se crea un cliente ficticio.
+        if (idCliente != null && clienteGestor.buscarPorId(idCliente) == null) {
 
             throw new IllegalArgumentException(
                     "El cliente no existe.");

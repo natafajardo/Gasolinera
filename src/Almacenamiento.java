@@ -11,6 +11,16 @@ public interface Almacenamiento {
 
     void guardarPagos(List<Pago> pagos) throws IOException;
 
+    default List<TarjetaFidelizacion> cargarTarjetas() throws IOException {
+        return new java.util.ArrayList<>();
+    }
+
+    default void guardarTarjetas(List<TarjetaFidelizacion> tarjetas)
+            throws IOException {
+        throw new UnsupportedOperationException(
+                "Este almacenamiento no admite tarjetas.");
+    }
+
     default EstacionesDatos cargarEstaciones() throws IOException {
         return new EstacionesDatos(
                 new java.util.ArrayList<>(),

@@ -159,9 +159,7 @@ public class AlmacenamientoCSV implements Almacenamiento {
                         partes[0]
                 );
 
-                int idCliente = Integer.parseInt(
-                        partes[1]
-                );
+                Integer idCliente = partes[1].isBlank() ? null : Integer.parseInt(partes[1]);
 
                 LocalDate fecha =
                         LocalDate.parse(

@@ -116,6 +116,8 @@ public class Main {
                 new ClienteGestor(
                         almacenamiento
                 );
+        TarjetaGestor tarjetaGestor =
+                new TarjetaGestor(almacenamiento);
 
         PagoGestor pagoGestor =
                 new PagoGestor(
@@ -129,6 +131,7 @@ public class Main {
         Menu menu =
                 new Menu(
                         clienteGestor,
+                        tarjetaGestor,
                         pagoGestor,
                         estacionGestor,
                         empleadoGestor

@@ -13,12 +13,14 @@ public class AlmacenamientoJSON implements Almacenamiento {
     private final Path archivoPagos;
     private final Path archivoEstaciones;
     private final Path archivoEmpleados;
+    private final Path archivoTarjetas;
 
     public AlmacenamientoJSON(Path carpeta) {
         this.archivoClientes = carpeta.resolve("clientes.json");
         this.archivoPagos = carpeta.resolve("pagos.json");
         this.archivoEstaciones = carpeta.resolve("estaciones.json");
         this.archivoEmpleados = carpeta.resolve("empleados.json");
+        this.archivoTarjetas = carpeta.resolve("tarjetas.json");
     }
 
     @Override
@@ -85,6 +87,26 @@ public class AlmacenamientoJSON implements Almacenamiento {
                 json,
                 StandardCharsets.UTF_8
         );
+    }
+
+    @Override
+    public List<TarjetaFidelizacion> cargarTarjetas() throws IOException {
+        if (!Files.exists(archivoTarjetas)) {
+            return new ArrayList<>();
+        }
+        String contenido = Files.readString(archivoTarjetas, StandardCharsets.UTF_8);
+        if (contenido.trim().isEmpty()) {
+            throw new IOException("El archivo de tarjetas está vacío.");
+        }
+        return JsonTraductor.jsonATarjetas(contenido);
+    }
+
+    @Override
+    public void guardarTarjetas(List<TarjetaFidelizacion> tarjetas)
+            throws IOException {
+        crearCarpetaSiNoExiste();
+        Files.writeString(archivoTarjetas,
+                JsonTraductor.tarjetasAJson(tarjetas), StandardCharsets.UTF_8);
     }
 
     @Override

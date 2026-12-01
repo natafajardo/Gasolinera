@@ -76,10 +76,38 @@ public class JsonTraductor {
 
         return "{"
                 + "\"id\":" + cliente.getId() + ","
+                + "\"codigo\":\"" + escapar(cliente.getCodigo()) + "\","
                 + "\"nombre\":\"" + escapar(cliente.getNombre()) + "\","
                 + "\"telefono\":\"" + escapar(cliente.getTelefono()) + "\","
+                + "\"correo\":\"" + escapar(cliente.getCorreo()) + "\","
                 + "\"matricula\":\"" + escapar(cliente.getMatricula()) + "\""
                 + "}";
+    }
+
+    public static String tarjetasAJson(List<TarjetaFidelizacion> tarjetas) {
+        StringBuilder json = new StringBuilder("{\n  \"tarjetas\":[");
+        for (int i = 0; i < tarjetas.size(); i++) {
+            if (i > 0) {
+                json.append(",");
+            }
+            TarjetaFidelizacion tarjeta = tarjetas.get(i);
+            json.append("{\"numero\":\"").append(escapar(tarjeta.getNumero()))
+                    .append("\",\"fechaEmision\":\"").append(tarjeta.getFechaEmision())
+                    .append("\",\"fechaAsignacion\":");
+            if (tarjeta.getFechaAsignacion() == null) {
+                json.append("null");
+            } else {
+                json.append("\"").append(tarjeta.getFechaAsignacion()).append("\"");
+            }
+            json.append(",\"clienteId\":");
+            if (tarjeta.getIdCliente() == null) {
+                json.append("null");
+            } else {
+                json.append(tarjeta.getIdCliente());
+            }
+            json.append("}");
+        }
+        return json.append("]\n}").toString();
     }
 
     /*
@@ -177,7 +205,7 @@ public class JsonTraductor {
 
         return "{"
                 + "\"id\":" + pago.getId() + ","
-                + "\"clienteId\":" + pago.getIdCliente() + ","
+                + "\"clienteId\":" + (pago.getIdCliente() == null ? "null" : pago.getIdCliente()) + ","
                 + "\"fecha\":\"" + pago.getFecha() + "\","
                 + "\"importe\":" + pago.getImporte().toPlainString() + ","
                 + "\"litros\":" + pago.getLitros().toPlainString() + ","
@@ -214,12 +242,14 @@ public class JsonTraductor {
         for (String objeto : objetos) {
 
             int id = Integer.parseInt(obtenerValor(objeto, "id"));
+            String codigo = obtenerTextoOpcional(objeto, "codigo", "CLI" + String.format("%04d", id));
             String nombre = obtenerTexto(objeto, "nombre");
             String telefono = obtenerTexto(objeto, "telefono");
+            String correo = obtenerTextoOpcional(objeto, "correo", "");
             String matricula = obtenerTexto(objeto, "matricula");
 
             clientes.add(
-                    new Cliente(id, nombre, telefono, matricula)
+                    new Cliente(id, codigo, nombre, telefono, correo, matricula)
             );
         }
 
@@ -245,9 +275,9 @@ public class JsonTraductor {
                     obtenerValor(objeto, "id")
             );
 
-            int idCliente = Integer.parseInt(
-                    obtenerValor(objeto, "clienteId")
-            );
+            String clienteIdTexto = obtenerValor(objeto, "clienteId");
+            Integer idCliente = clienteIdTexto.equals("null") || clienteIdTexto.isEmpty()
+                    ? null : Integer.parseInt(clienteIdTexto);
 
             LocalDate fecha = LocalDate.parse(
                     obtenerTexto(objeto, "fecha")
@@ -279,6 +309,24 @@ public class JsonTraductor {
         }
 
         return pagos;
+    }
+
+    public static List<TarjetaFidelizacion> jsonATarjetas(String json)
+            throws java.io.IOException {
+        validarInicio(json, "tarjetas");
+        List<TarjetaFidelizacion> tarjetas = new ArrayList<>();
+        for (String objeto : separarObjetos(obtenerArray(json, "tarjetas"))) {
+            String numero = obtenerTexto(objeto, "numero");
+            LocalDate fechaEmision = LocalDate.parse(obtenerTexto(objeto, "fechaEmision"));
+            LocalDate fechaAsignacion = objeto.contains("\"fechaAsignacion\":null")
+                    ? null : LocalDate.parse(obtenerTexto(objeto, "fechaAsignacion"));
+            String clienteIdTexto = obtenerValor(objeto, "clienteId");
+            Integer idCliente = clienteIdTexto.equals("null")
+                    ? null : Integer.parseInt(clienteIdTexto);
+            tarjetas.add(new TarjetaFidelizacion(numero, fechaEmision,
+                    fechaAsignacion, idCliente));
+        }
+        return tarjetas;
     }
 
     public static EstacionesDatos jsonAEstaciones(String json)
@@ -712,5 +760,14 @@ public class JsonTraductor {
         throw new java.io.IOException(
                 "Texto JSON sin cerrar."
         );
+    }
+
+    private static String obtenerTextoOpcional(String objeto, String nombre,
+                                               String valorPorDefecto)
+            throws java.io.IOException {
+        if (!objeto.contains("\"" + nombre + "\"")) {
+            return valorPorDefecto;
+        }
+        return obtenerTexto(objeto, nombre);
     }
 }

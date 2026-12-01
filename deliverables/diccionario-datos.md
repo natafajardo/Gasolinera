@@ -24,6 +24,28 @@
 
 Las tablas específicas contienen respectivamente `limite_devolucion`, `numero_acreditacion` y `caducidad_acreditacion`, `presupuesto_compras` y `nivel_autorizacion`.
 
+## `clientes`
+
+| Columna | Tipo | Obligatoria | Clave/restricción |
+|---|---|---|---|
+| `id` | `INT` | Sí | PK técnica |
+| `codigo` | `VARCHAR(20)` | Sí | Único, referencia de negocio |
+| `nombre` | `VARCHAR(120)` | Sí | No vacío |
+| `telefono` | `VARCHAR(30)` | No | Teléfono opcional |
+| `correo` | `VARCHAR(150)` | No | Correo opcional |
+| `matricula` | `VARCHAR(20)` | Sí | Única |
+
+Debe existir al menos uno de `telefono` y `correo`.
+
+## `tarjetas_fidelizacion`
+
+| Columna | Tipo | Obligatoria | Clave/restricción |
+|---|---|---|---|
+| `numero` | `VARCHAR(30)` | Sí | PK y referencia de negocio |
+| `fecha_emision` | `DATE` | Sí | Fecha de emisión |
+| `fecha_asignacion` | `DATE` | No | Obligatoria si hay titular |
+| `id_cliente` | `INT` | No | FK y único cuando no es nulo |
+
 ## `estaciones`
 
 | Columna | Tipo | Obligatoria | Clave/restricción |

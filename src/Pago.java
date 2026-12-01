@@ -3,13 +3,13 @@ import java.time.LocalDate;
 
 public class Pago {
     private final int id;
-    private final int idCliente;
+    private final Integer idCliente;
     private final LocalDate fecha;
     private final BigDecimal importe;
     private final BigDecimal litros;
     private final String combustible;
 
-    public Pago(int id, int idCliente, LocalDate fecha, BigDecimal importe, BigDecimal litros, String combustible) {
+    public Pago(int id, Integer idCliente, LocalDate fecha, BigDecimal importe, BigDecimal litros, String combustible) {
         this.id = id;
         this.idCliente = idCliente;
         this.fecha = fecha;
@@ -22,7 +22,7 @@ public class Pago {
         return id;
     }
 
-    public int getIdCliente() {
+    public Integer getIdCliente() {
         return idCliente;
     }
 

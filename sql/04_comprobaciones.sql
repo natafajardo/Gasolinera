@@ -59,3 +59,24 @@ ORDER BY fecha_inicio;
 -- UPDATE empleados SET numero_supervisor = 1003 WHERE numero_interno = 1001;
 -- El documento duplicado debe fallar por UNIQUE; el ciclo debe rechazarse desde la aplicación.
 -- La última operación debe ser rechazada por el trigger.
+
+-- Clientes: cinco clientes, tarjetas asignadas y tarjetas sin titular.
+SELECT COUNT(*) AS total_clientes FROM clientes;
+SELECT COUNT(*) AS total_tarjetas FROM tarjetas_fidelizacion;
+SELECT COUNT(*) AS clientes_con_tarjeta
+FROM tarjetas_fidelizacion WHERE id_cliente IS NOT NULL;
+SELECT COUNT(*) AS tarjetas_sin_titular
+FROM tarjetas_fidelizacion WHERE id_cliente IS NULL;
+
+-- Debe devolver una fila: el pago 2 es una compra anónima.
+SELECT id, id_cliente, importe
+FROM pagos
+WHERE id_cliente IS NULL;
+
+-- Comprobaciones de error manuales (ejecutar por separado):
+-- INSERT INTO tarjetas_fidelizacion
+-- VALUES ('CARD-006', '2026-06-01', '2026-06-02', 1);
+-- La segunda tarjeta del mismo cliente debe fallar por UNIQUE.
+-- INSERT INTO clientes (codigo, nombre, telefono, correo, matricula)
+-- VALUES ('CLI001', 'Duplicado', '600000099', NULL, '9999ZZZ');
+-- El código repetido debe fallar por UNIQUE.

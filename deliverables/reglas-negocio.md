@@ -1,5 +1,15 @@
 # Reglas de negocio
 
+## Clientes y tarjetas
+
+| Regla | Requerimiento | Mecanismo | Estado |
+|---|---|---|---|
+| Código de cliente único y distinto del ID técnico | 03 | `ClienteGestor`, `UNIQUE` SQL | Implementada |
+| Debe existir teléfono o correo | 03 | Validación Java y `CHECK` SQL | Implementada |
+| Una tarjeta puede estar sin titular | 03 | `id_cliente` y fecha de asignación opcionales | Implementada |
+| Un cliente no tiene dos tarjetas simultáneas | 03 | `TarjetaGestor` y `UNIQUE(id_cliente)` | Implementada |
+| Una compra puede no tener cliente | 03 | `Pago.idCliente` nullable y FK SQL nullable | Implementada |
+
 ## Empleados
 
 | Regla | Requerimiento | Mecanismo | Estado |

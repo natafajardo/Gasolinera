@@ -18,6 +18,10 @@ La persistencia se realiza en `datos/empleados.json` mediante `EmpleadosDatos` y
 
 `AlmacenamientoJSON` guarda estas colecciones en `datos/estaciones.json`. Los JSON existentes de clientes y pagos no se modifican, y `Almacenamiento` conserva métodos por defecto para no romper `AlmacenamientoCSV`.
 
+## Clientes, tarjetas y pagos
+
+`Cliente` conserva el `id` técnico y añade un código de negocio independiente, junto con teléfono, correo y matrícula. `TarjetaFidelizacion` es una entidad separada para poder emitir tarjetas sin asignarlas inmediatamente. `TarjetaGestor` valida unicidad y la relación uno a uno. `Pago` usa un `Integer` opcional para permitir compras anónimas sin crear clientes ficticios.
+
 ## Relaciones y reglas
 
 Una ficha contiene el código de su única estación. Cada surtidor contiene el código de su única estación. El gestor exige al menos un surtidor al registrar la estación. Cambiar un surtidor a `AVERIADO` solo cambia su estado: no se elimina su adscripción. La retirada del último surtidor se rechaza.

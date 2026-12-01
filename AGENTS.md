@@ -6,6 +6,13 @@
 - No modificar requerimientos, directrices técnicas ni cambios ajenos sin autorización.
 - No introducir frameworks o dependencias sin autorización.
 - Comprobar compilación y pruebas disponibles con las herramientas existentes; informar de errores y validaciones no realizadas.
+## Comentarios pedagogicos y alcance
+
+- Escribir comentarios pedagogicos en el codigo cuando aporten valor, explicando que hace la solucion y la decision de diseno adoptada, para que el usuario pueda aprenderla y entenderla.
+- El alcance general del proyecto esta definido por `context.md`, `style.md`, `deliverables/SPEC.md` y este fichero `AGENTS.md`.
+- En cada ejecucion RPI, el alcance concreto de implementacion lo determina un unico fichero de `requirements/`; no se deben implementar funcionalidades de otros requerimientos.
+- Antes de empezar una ejecucion RPI, indicar explicitamente el requerimiento y el alcance que se va a trabajar. Si el usuario no lo ha indicado, pedir esa confirmacion.
+
 ## Desarrollo incremental mediante RPI
 
 - Cada ejecución RPI corresponde a un único fichero de requerimientos funcionales.

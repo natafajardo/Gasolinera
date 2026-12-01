@@ -11,6 +11,7 @@ public class Menu {
 
     private final Scanner scanner;
     private final ClienteGestor clienteGestor;
+    private final TarjetaGestor tarjetaGestor;
     private final PagoGestor pagoGestor;
     private final EstacionGestor estacionGestor;
     private final EmpleadoGestor empleadoGestor;
@@ -24,6 +25,7 @@ public class Menu {
 
     public Menu(
             ClienteGestor clienteGestor,
+            TarjetaGestor tarjetaGestor,
             PagoGestor pagoGestor,
             EstacionGestor estacionGestor,
             EmpleadoGestor empleadoGestor) {
@@ -33,6 +35,8 @@ public class Menu {
 
         this.clienteGestor =
                 clienteGestor;
+
+        this.tarjetaGestor = tarjetaGestor;
 
         this.pagoGestor =
                 pagoGestor;
@@ -67,6 +71,22 @@ public class Menu {
 
                 case 3:
                     buscarClientes();
+                    break;
+
+                case 13:
+                    registrarTarjeta();
+                    break;
+
+                case 14:
+                    asignarTarjeta();
+                    break;
+
+                case 15:
+                    listarTarjetas();
+                    break;
+
+                case 16:
+                    registrarPagoAnonimo();
                     break;
 
                 case 4:
@@ -141,6 +161,18 @@ public class Menu {
                 "3. Buscar clientes");
 
         System.out.println(
+                "13. Registrar tarjeta de fidelización");
+
+        System.out.println(
+                "14. Asignar tarjeta a cliente");
+
+        System.out.println(
+                "15. Listar tarjetas");
+
+        System.out.println(
+                "16. Procesar compra sin cliente");
+
+        System.out.println(
                 "4. Procesar un pago de repostaje");
 
         System.out.println(
@@ -179,6 +211,8 @@ public class Menu {
         System.out.println(
                 "--- DAR DE ALTA CLIENTE ---");
 
+        String codigo = leerTextoObligatorio("Código de cliente: ");
+
         String nombre =
                 leerTextoObligatorio(
                         "Nombre: ");
@@ -186,6 +220,8 @@ public class Menu {
         String telefono =
                 leerTextoObligatorio(
                         "Teléfono: ");
+
+        String correo = leerTextoOpcional("Correo (Enter para omitir): ");
 
         String matricula =
                 leerTextoObligatorio(
@@ -195,8 +231,10 @@ public class Menu {
 
             Cliente cliente =
                     clienteGestor.registrar(
+                            codigo,
                             nombre,
                             telefono,
+                            correo,
                             matricula);
 
             System.out.println(
@@ -269,6 +307,50 @@ public class Menu {
                     cliente.getNombre(),
                     cliente.getTelefono(),
                     cliente.getMatricula());
+        }
+    }
+
+    private void registrarTarjeta() {
+        String numero = leerTextoObligatorio("Número de tarjeta: ");
+        try {
+            tarjetaGestor.registrar(numero, leerFecha());
+            System.out.println("Tarjeta registrada sin titular.");
+        } catch (RuntimeException e) {
+            System.out.println("No se pudo registrar la tarjeta: " + e.getMessage());
+        }
+    }
+
+    private void asignarTarjeta() {
+        String numero = leerTextoObligatorio("Número de tarjeta: ");
+        int idCliente = leerEntero("ID del cliente: ");
+        try {
+            tarjetaGestor.asignar(numero, idCliente, clienteGestor);
+            System.out.println("Tarjeta asignada correctamente.");
+        } catch (RuntimeException e) {
+            System.out.println("No se pudo asignar la tarjeta: " + e.getMessage());
+        }
+    }
+
+    private void listarTarjetas() {
+        System.out.println("--- TARJETAS ---");
+        for (TarjetaFidelizacion tarjeta : tarjetaGestor.listar()) {
+            String titular = tarjeta.getIdCliente() == null
+                    ? "sin titular"
+                    : String.valueOf(tarjeta.getIdCliente());
+            System.out.println(tarjeta.getNumero() + " - " + titular);
+        }
+    }
+
+    private void registrarPagoAnonimo() {
+        LocalDate fecha = leerFecha();
+        BigDecimal importe = leerDecimalPositivo("Importe (€): ");
+        BigDecimal litros = leerDecimalPositivo("Litros: ");
+        String combustible = leerTextoObligatorio("Combustible: ");
+        try {
+            pagoGestor.registrar(null, fecha, importe, litros, combustible);
+            System.out.println("Compra anónima registrada correctamente.");
+        } catch (RuntimeException e) {
+            System.out.println("No se pudo registrar la compra: " + e.getMessage());
         }
     }
 
@@ -404,9 +486,8 @@ public class Menu {
 
         for (Pago pago : pagos) {
 
-            Cliente cliente =
-                    clienteGestor.buscarPorId(
-                            pago.getIdCliente());
+            Cliente cliente = pago.getIdCliente() == null ? null
+                    : clienteGestor.buscarPorId(pago.getIdCliente());
 
             String nombreCliente;
 
@@ -598,6 +679,11 @@ public class Menu {
         } catch (RuntimeException e) {
             System.out.println("No se pudo actualizar la supervisión: " + e.getMessage());
         }
+    }
+
+    private String leerTextoOpcional(String mensaje) {
+        System.out.print(mensaje);
+        return scanner.nextLine().trim();
     }
 
     private String leerTextoObligatorio(
