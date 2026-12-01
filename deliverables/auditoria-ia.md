@@ -18,6 +18,14 @@
 - Motivo: separa la validación del flujo Java de las restricciones que sí puede asegurar MySQL.
 - Verificación: código, esquema SQL y consultas de `04_comprobaciones.sql`.
 
+## Intervención 4 — diseño de clientes y tarjetas
+
+- Petición: implementar clientes, tarjetas de fidelización y compras sin cliente.
+- Propuesta: conservar el ID técnico, añadir código de negocio, separar la tarjeta en una entidad propia y usar una referencia nullable en pagos.
+- Decisión: aceptada.
+- Motivo: mantiene las referencias existentes y permite demostrar clientes sin tarjeta, tarjetas sin titular y compras anónimas.
+- Verificación: compilación Java, prueba aislada de persistencia y consultas de `04_comprobaciones.sql`.
+
 ## Intervención 3 — comprobación de compilación
 
 - Petición: validar el proyecto después de implementar.

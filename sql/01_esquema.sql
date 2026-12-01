@@ -115,3 +115,45 @@ CREATE TABLE IF NOT EXISTS funciones_jefe (
         ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT chk_jefe_nivel CHECK (nivel_autorizacion > 0)
 );
+
+CREATE TABLE IF NOT EXISTS clientes (
+    id INT NOT NULL AUTO_INCREMENT,
+    codigo VARCHAR(20) NOT NULL,
+    nombre VARCHAR(120) NOT NULL,
+    telefono VARCHAR(30) NULL,
+    correo VARCHAR(150) NULL,
+    matricula VARCHAR(20) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_cliente_codigo (codigo),
+    UNIQUE KEY uq_cliente_matricula (matricula),
+    CONSTRAINT chk_cliente_contacto CHECK
+        (telefono IS NOT NULL OR correo IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS tarjetas_fidelizacion (
+    numero VARCHAR(30) NOT NULL,
+    fecha_emision DATE NOT NULL,
+    fecha_asignacion DATE NULL,
+    id_cliente INT NULL,
+    PRIMARY KEY (numero),
+    UNIQUE KEY uq_tarjeta_cliente (id_cliente),
+    CONSTRAINT fk_tarjeta_cliente FOREIGN KEY (id_cliente)
+        REFERENCES clientes (id) ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT chk_tarjeta_asignacion CHECK
+        ((id_cliente IS NULL AND fecha_asignacion IS NULL)
+         OR (id_cliente IS NOT NULL AND fecha_asignacion IS NOT NULL))
+);
+
+CREATE TABLE IF NOT EXISTS pagos (
+    id INT NOT NULL,
+    id_cliente INT NULL,
+    fecha DATE NOT NULL,
+    importe DECIMAL(10,2) NOT NULL,
+    litros DECIMAL(10,2) NOT NULL,
+    combustible VARCHAR(40) NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_pago_cliente FOREIGN KEY (id_cliente)
+        REFERENCES clientes (id) ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT chk_pago_importe CHECK (importe > 0),
+    CONSTRAINT chk_pago_litros CHECK (litros > 0)
+);

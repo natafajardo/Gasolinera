@@ -59,3 +59,26 @@ VALUES
     (6, 'ACR-1004-2', '2028-07-01');
 INSERT INTO funciones_responsable_tienda
     (id_funcion, presupuesto_compras) VALUES (4, 2500.00);
+
+INSERT INTO clientes (codigo, nombre, telefono, correo, matricula)
+VALUES
+    ('CLI001', 'Lucia Gomez', '600000001', 'lucia@example.com', '1234ABC'),
+    ('CLI002', 'Marcos Ruiz', NULL, 'marcos@example.com', '2345BCD'),
+    ('CLI003', 'Nora Perez', '600000003', NULL, '3456CDE'),
+    ('CLI004', 'Oscar Leon', '600000004', 'oscar@example.com', '4567DEF'),
+    ('CLI005', 'Paula Diaz', '600000005', NULL, '5678EFG');
+
+INSERT INTO tarjetas_fidelizacion
+    (numero, fecha_emision, fecha_asignacion, id_cliente)
+VALUES
+    ('CARD-001', '2026-01-10', '2026-01-11', 1),
+    ('CARD-002', '2026-02-10', '2026-02-11', 2),
+    ('CARD-003', '2026-03-10', NULL, NULL),
+    ('CARD-004', '2026-04-10', NULL, NULL),
+    ('CARD-005', '2026-05-10', '2026-05-11', 3);
+
+INSERT INTO pagos
+    (id, id_cliente, fecha, importe, litros, combustible)
+VALUES
+    (1, 1, '2026-06-01', 40.00, 25.00, 'gasolina 95'),
+    (2, NULL, '2026-06-02', 30.00, 18.00, 'gasoleo A');

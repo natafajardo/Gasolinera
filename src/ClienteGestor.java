@@ -109,6 +109,46 @@ public class ClienteGestor {
         return nuevoCliente;
     }
 
+    public Cliente registrar(String codigo, String nombre, String telefono,
+                             String correo, String matricula) {
+        codigo = codigo == null ? "" : codigo.trim().toUpperCase();
+        nombre = nombre == null ? "" : nombre.trim();
+        telefono = telefono == null ? "" : telefono.trim();
+        correo = correo == null ? "" : correo.trim();
+        matricula = matricula == null ? "" : matricula.trim().toUpperCase();
+
+        if (codigo.isEmpty() || nombre.isEmpty()) {
+            throw new IllegalArgumentException("Código y nombre son obligatorios.");
+        }
+        // Al menos un medio permite localizar al cliente sin exigir ambos.
+        if (telefono.isEmpty() && correo.isEmpty()) {
+            throw new IllegalArgumentException("Debe indicarse teléfono o correo.");
+        }
+        if (matricula.isEmpty()) {
+            throw new IllegalArgumentException("La matrícula es obligatoria.");
+        }
+        if (existeMatricula(matricula)) {
+            throw new IllegalArgumentException("La matrícula ya está registrada.");
+        }
+        for (Cliente cliente : clientes) {
+            if (cliente.getCodigo().equalsIgnoreCase(codigo)) {
+                throw new IllegalArgumentException("El código ya está registrado.");
+            }
+        }
+
+        int id = siguienteId();
+        Cliente nuevoCliente = new Cliente(id, codigo, nombre, telefono, correo, matricula);
+        List<Cliente> nuevaLista = new ArrayList<>(clientes);
+        nuevaLista.add(nuevoCliente);
+        try {
+            almacenamiento.guardarClientes(nuevaLista);
+        } catch (IOException e) {
+            throw new RuntimeException("No se pudieron guardar los clientes.", e);
+        }
+        clientes = nuevaLista;
+        return nuevoCliente;
+    }
+
     public Cliente buscarPorId(int id) {
 
         for (Cliente cliente : clientes) {

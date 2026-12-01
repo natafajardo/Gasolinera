@@ -8,6 +8,10 @@
 
 Las claves foráneas mantienen la pertenencia a estación y empleado. Los solapamientos de una misma función y los ciclos de supervisión se validan en `EmpleadoGestor`; las inserciones SQL directas deben seguir esas comprobaciones.
 
+## Clientes, tarjetas y compras
+
+`clientes` separa el identificador técnico `id` del código de negocio `codigo`. El teléfono y el correo son contactos opcionales, pero al menos uno debe existir. `tarjetas_fidelizacion` conserva tarjetas emitidas aunque todavía no tengan titular; `UNIQUE(id_cliente)` garantiza como máximo una tarjeta por cliente cuando está asignada. `pagos.id_cliente` es opcional para representar compras anónimas.
+
 ## Estaciones
 
 `estaciones` representa cada punto de venta de la red. Su clave primaria es `codigo`.
