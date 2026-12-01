@@ -37,4 +37,25 @@ WHERE codigo_equipo = 'EQ002';
 -- INSERT INTO surtidores
 --     VALUES ('EQ999', 'E001', 2, 'gasolina 95', 'ACTIVO');
 -- DELETE FROM surtidores WHERE codigo_equipo = 'EQ003';
+-- Empleados: deben devolver 5 empleados y 6 periodos de función.
+SELECT COUNT(*) AS total_empleados FROM empleados;
+SELECT COUNT(*) AS total_funciones FROM funciones_empleado;
+
+-- Debe mostrar los subordinados directos de cada supervisor.
+SELECT numero_supervisor, COUNT(*) AS subordinados
+FROM empleados
+WHERE numero_supervisor IS NOT NULL
+GROUP BY numero_supervisor;
+
+-- Debe mostrar que 1004 recuperó EXPENDEDOR sin solapar periodos.
+SELECT numero_interno, tipo, fecha_inicio, fecha_fin
+FROM funciones_empleado
+WHERE numero_interno = 1004 AND tipo = 'EXPENDEDOR'
+ORDER BY fecha_inicio;
+
+-- Comprobaciones de error manuales (ejecutar por separado):
+-- INSERT INTO empleados VALUES
+-- (1006, '12345678A', 'Documento repetido', 'x', '2024-01-01', 'E001', NULL);
+-- UPDATE empleados SET numero_supervisor = 1003 WHERE numero_interno = 1001;
+-- El documento duplicado debe fallar por UNIQUE; el ciclo debe rechazarse desde la aplicación.
 -- La última operación debe ser rechazada por el trigger.

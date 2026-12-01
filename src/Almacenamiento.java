@@ -23,4 +23,14 @@ public interface Almacenamiento {
         throw new UnsupportedOperationException(
                 "Este almacenamiento no admite estaciones.");
     }
+
+    default EmpleadosDatos cargarEmpleados() throws IOException {
+        return new EmpleadosDatos(new java.util.ArrayList<>(),
+                new java.util.ArrayList<>());
+    }
+
+    default void guardarEmpleados(EmpleadosDatos datos) throws IOException {
+        throw new UnsupportedOperationException(
+                "Este almacenamiento no admite empleados.");
+    }
 }

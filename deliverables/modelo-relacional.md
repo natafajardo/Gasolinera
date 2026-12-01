@@ -1,5 +1,13 @@
 # Modelo relacional
 
+## Empleados y funciones
+
+`empleados` representa al personal. Su clave primaria es `numero_interno`, el documento es único y cada empleado mantiene su fecha de incorporación y su estación actual. `numero_supervisor` es una autorrelación opcional: un empleado puede tener como máximo un supervisor y un supervisor puede aparecer en muchos empleados.
+
+`funciones_empleado` conserva cada periodo de una función como registro independiente, con tipo, inicio y fin opcional. Las tablas `funciones_cajero`, `funciones_expendedor`, `funciones_responsable_tienda` y `funciones_jefe` almacenan las condiciones propias de cada tipo mediante una relación uno a uno con el periodo común. Así una persona puede tener varias funciones distintas simultáneas y recuperar una función en otro periodo sin modificar el anterior.
+
+Las claves foráneas mantienen la pertenencia a estación y empleado. Los solapamientos de una misma función y los ciclos de supervisión se validan en `EmpleadoGestor`; las inserciones SQL directas deben seguir esas comprobaciones.
+
 ## Estaciones
 
 `estaciones` representa cada punto de venta de la red. Su clave primaria es `codigo`.

@@ -12,11 +12,13 @@ public class AlmacenamientoJSON implements Almacenamiento {
     private final Path archivoClientes;
     private final Path archivoPagos;
     private final Path archivoEstaciones;
+    private final Path archivoEmpleados;
 
     public AlmacenamientoJSON(Path carpeta) {
         this.archivoClientes = carpeta.resolve("clientes.json");
         this.archivoPagos = carpeta.resolve("pagos.json");
         this.archivoEstaciones = carpeta.resolve("estaciones.json");
+        this.archivoEmpleados = carpeta.resolve("empleados.json");
     }
 
     @Override
@@ -139,5 +141,24 @@ public class AlmacenamientoJSON implements Almacenamiento {
 
     public Path getArchivoEstaciones() {
         return archivoEstaciones;
+    }
+
+    @Override
+    public EmpleadosDatos cargarEmpleados() throws IOException {
+        if (!Files.exists(archivoEmpleados)) {
+            return new EmpleadosDatos(new ArrayList<>(), new ArrayList<>());
+        }
+        String contenido = Files.readString(archivoEmpleados, StandardCharsets.UTF_8);
+        if (contenido.trim().isEmpty()) {
+            throw new IOException("El archivo de empleados está vacío.");
+        }
+        return JsonTraductor.jsonAEmpleados(contenido);
+    }
+
+    @Override
+    public void guardarEmpleados(EmpleadosDatos datos) throws IOException {
+        crearCarpetaSiNoExiste();
+        Files.writeString(archivoEmpleados,
+                JsonTraductor.empleadosAJson(datos), StandardCharsets.UTF_8);
     }
 }

@@ -1,5 +1,13 @@
 # Modelo Java
 
+## Empleados, funciones y supervisión
+
+`Empleado` es inmutable y conserva identidad, incorporación, estación y supervisor actual. `FuncionEmpleado` es también inmutable y conserva el periodo y las condiciones de su tipo. `TipoFuncion` enumera las cuatro funciones actuales; los campos de condición que no corresponden al tipo quedan vacíos y el gestor valida los que sí corresponden.
+
+`EmpleadoGestor` mantiene separadas las listas de empleados y funciones, valida documentos y estaciones, evita solapamientos de la misma función y cierra un periodo creando una nueva instancia. Recuperar una función crea otro registro con nuevo identificador, por lo que no altera el historial anterior. La supervisión se guarda en `Empleado.numeroSupervisor` y se valida recorriendo la cadena; no depende de la función `JEFE`.
+
+La persistencia se realiza en `datos/empleados.json` mediante `EmpleadosDatos` y métodos por defecto de `Almacenamiento`. Los formatos de clientes, pagos, estaciones, CSV y sus migraciones permanecen independientes.
+
 ## Clases nuevas
 
 - `Estacion`: entidad inmutable con código, nombre comercial, dirección, teléfono y fecha de apertura.

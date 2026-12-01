@@ -5,6 +5,45 @@ import java.util.List;
 
 public class JsonTraductor {
 
+    public static String empleadosAJson(EmpleadosDatos datos) {
+        StringBuilder json = new StringBuilder("{\n  \"empleados\":[");
+        List<Empleado> empleados = datos.getEmpleados();
+        for (int i = 0; i < empleados.size(); i++) {
+            if (i > 0) json.append(",");
+            Empleado e = empleados.get(i);
+            json.append("{\"numeroInterno\":").append(e.getNumeroInterno())
+                    .append(",\"documento\":\"").append(escapar(e.getDocumentoIdentidad()))
+                    .append("\",\"nombre\":\"").append(escapar(e.getNombre()))
+                    .append("\",\"contacto\":\"").append(escapar(e.getContacto()))
+                    .append("\",\"fechaIncorporacion\":\"").append(e.getFechaIncorporacion())
+                    .append("\",\"estacionCodigo\":\"").append(escapar(e.getCodigoEstacion()))
+                    .append("\",\"supervisor\":").append(e.getNumeroSupervisor() == null ? "0" : e.getNumeroSupervisor())
+                    .append("}");
+        }
+        json.append("],\n  \"funciones\":[");
+        List<FuncionEmpleado> funciones = datos.getFunciones();
+        for (int i = 0; i < funciones.size(); i++) {
+            if (i > 0) json.append(",");
+            FuncionEmpleado f = funciones.get(i);
+            json.append("{\"id\":").append(f.getId())
+                    .append(",\"empleadoNumero\":").append(f.getNumeroEmpleado())
+                    .append(",\"tipo\":\"").append(f.getTipo()).append("\"")
+                    .append(",\"inicio\":\"").append(f.getInicio()).append("\"")
+                    .append(",\"fin\":\"").append(f.getFin() == null ? "" : f.getFin()).append("\"")
+                    .append(",\"limite\":\"").append(decimal(f.getLimiteDevolucion())).append("\"")
+                    .append(",\"acreditacion\":\"").append(escapar(f.getNumeroAcreditacion())).append("\"")
+                    .append(",\"caducidad\":\"").append(f.getCaducidadAcreditacion() == null ? "" : f.getCaducidadAcreditacion()).append("\"")
+                    .append(",\"presupuesto\":\"").append(decimal(f.getPresupuestoCompras())).append("\"")
+                    .append(",\"nivel\":").append(f.getNivelAutorizacion() == null ? 0 : f.getNivelAutorizacion())
+                    .append("}");
+        }
+        return json.append("]\n}").toString();
+    }
+
+    private static String decimal(BigDecimal valor) {
+        return valor == null ? "" : valor.toPlainString();
+    }
+
     /*
      * Convierte todos los clientes en un único documento JSON.
      * El map convierte cada Cliente en su representación JSON.
@@ -284,6 +323,41 @@ public class JsonTraductor {
         }
 
         return new EstacionesDatos(estaciones, fichas, surtidores);
+    }
+
+    public static EmpleadosDatos jsonAEmpleados(String json)
+            throws java.io.IOException {
+        validarInicio(json, "empleados");
+        List<Empleado> empleados = new ArrayList<>();
+        for (String objeto : separarObjetos(obtenerArray(json, "empleados"))) {
+            int supervisor = Integer.parseInt(obtenerValor(objeto, "supervisor"));
+            empleados.add(new Empleado(
+                    Integer.parseInt(obtenerValor(objeto, "numeroInterno")),
+                    obtenerTexto(objeto, "documento"), obtenerTexto(objeto, "nombre"),
+                    obtenerTexto(objeto, "contacto"),
+                    LocalDate.parse(obtenerTexto(objeto, "fechaIncorporacion")),
+                    obtenerTexto(objeto, "estacionCodigo"), supervisor == 0 ? null : supervisor));
+        }
+        List<FuncionEmpleado> funciones = new ArrayList<>();
+        for (String objeto : separarObjetos(obtenerArray(json, "funciones"))) {
+            String fin = obtenerTexto(objeto, "fin");
+            String caducidad = obtenerTexto(objeto, "caducidad");
+            String limite = obtenerTexto(objeto, "limite");
+            String presupuesto = obtenerTexto(objeto, "presupuesto");
+            int nivel = Integer.parseInt(obtenerValor(objeto, "nivel"));
+            funciones.add(new FuncionEmpleado(
+                    Integer.parseInt(obtenerValor(objeto, "id")),
+                    Integer.parseInt(obtenerValor(objeto, "empleadoNumero")),
+                    TipoFuncion.valueOf(obtenerTexto(objeto, "tipo")),
+                    LocalDate.parse(obtenerTexto(objeto, "inicio")),
+                    fin.isEmpty() ? null : LocalDate.parse(fin),
+                    limite.isEmpty() ? null : new BigDecimal(limite),
+                    obtenerTexto(objeto, "acreditacion"),
+                    caducidad.isEmpty() ? null : LocalDate.parse(caducidad),
+                    presupuesto.isEmpty() ? null : new BigDecimal(presupuesto),
+                    nivel == 0 ? null : nivel));
+        }
+        return new EmpleadosDatos(empleados, funciones);
     }
 
     private static void validarInicio(

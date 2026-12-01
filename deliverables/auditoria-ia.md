@@ -4,6 +4,8 @@
 
 - Petición: implementar estaciones, fichas y surtidores sin romper CSV/JSON.
 - Propuesta: guardar las tres colecciones nuevas en `datos/estaciones.json`, separado de clientes y pagos.
+- Registro adicional de esta ejecución: se añadió el modelo de empleados con `empleados.json`, periodos de función y supervisión validada.
+- Verificación adicional: prueba aislada correcta (`PRUEBA_EMPLEADOS_OK`) para funciones simultáneas, recuperación, solapamiento y ciclos.
 - Decisión: aceptada.
 - Motivo: evita cambiar los formatos existentes y permite persistir el alta conjunta en un documento.
 - Verificación: compilación completa y revisión de los métodos de almacenamiento.
