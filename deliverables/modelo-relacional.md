@@ -1,5 +1,11 @@
 # Modelo relacional
 
+## Productos
+
+`productos` representa el catalogo de referencias comerciales de la tienda. `referencia` es la clave primaria y mantiene una referencia unica aunque el producto pase a estado `RETIRADO`. `modalidad` es estable y solo puede ser `ENVASADO` o `GRANEL`.
+
+Los productos envasados deben tener formato de envase y no tienen precision de pesada. Los productos a granel deben tener una precision entre uno y seis decimales y no tienen formato de envase. Estas condiciones se mantienen mediante `CHECK`; las cantidades concretas de una venta se validaran en Java y en las lineas de venta de requerimientos posteriores.
+
 ## Empleados y funciones
 
 `empleados` representa al personal. Su clave primaria es `numero_interno`, el documento es único y cada empleado mantiene su fecha de incorporación y su estación actual. `numero_supervisor` es una autorrelación opcional: un empleado puede tener como máximo un supervisor y un supervisor puede aparecer en muchos empleados.

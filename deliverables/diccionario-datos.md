@@ -1,5 +1,17 @@
 # Diccionario de datos
 
+## `productos`
+
+| Columna | Tipo | Obligatoria | Clave/restriccion |
+|---|---|---|---|
+| `referencia` | `VARCHAR(30)` | Si | PK y referencia comercial unica |
+| `descripcion` | `VARCHAR(150)` | Si | Descripcion del producto |
+| `precio_vigente` | `DECIMAL(10,2)` | Si | Mayor que cero |
+| `estado_comercializacion` | `VARCHAR(15)` | Si | `ACTIVO` o `RETIRADO` |
+| `modalidad` | `VARCHAR(12)` | Si | `ENVASADO` o `GRANEL`, estable |
+| `formato_envase` | `VARCHAR(50)` | No | Obligatorio para envasados |
+| `precision_pesada` | `TINYINT` | No | Entre 1 y 6 para granel |
+
 ## `empleados`
 
 | Columna | Tipo | Obligatoria | Clave/restricción |

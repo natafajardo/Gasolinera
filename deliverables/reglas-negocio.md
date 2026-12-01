@@ -1,5 +1,20 @@
 # Reglas de negocio
 
+## Productos
+
+| Regla | Requerimiento | Mecanismo | Estado |
+|---|---|---|---|
+| La referencia comercial es unica | 04 | `ProductoGestor` y PK SQL | Implementada |
+| La descripcion es obligatoria y el precio es mayor que cero | 04 | Constructores Java y `CHECK` SQL | Implementada |
+| Un producto conserva su identidad al retirarse | 04 | `EstadoProducto.RETIRADO` y estado SQL | Implementada |
+| La modalidad no cambia | 04 | Clases Java separadas y `CHECK` SQL | Implementada |
+| Un envasado usa cantidades enteras positivas | 04 | `ProductoEnvasado.validarCantidad` | Implementada |
+| Un granel respeta su precision de pesada | 04 | `ProductoGranel.validarCantidad` y columna SQL | Implementada |
+| El importe usa dos decimales y `HALF_UP` | 04 | `Producto.calcularImporte` y `LineaTicket` | Implementada |
+| No se vende un producto retirado | 04 | Validacion de `LineaTicket` | Implementada |
+
+El historial de cambios de precio y las ventas completas quedan pendientes de sus requerimientos especificos.
+
 ## Clientes y tarjetas
 
 | Regla | Requerimiento | Mecanismo | Estado |
