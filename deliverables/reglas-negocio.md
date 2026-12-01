@@ -1,5 +1,21 @@
 # Reglas de negocio
 
+## Empleados
+
+| Regla | Requerimiento | Mecanismo | Estado |
+|---|---|---|---|
+| Número interno y documento únicos | 02 | Validación de `EmpleadoGestor`, PK y `UNIQUE` SQL | Implementada |
+| Empleado adscrito a una estación | 02 | Validación Java y FK SQL | Implementada |
+| Funciones distintas simultáneas | 02 | Lista de `FuncionEmpleado` y tabla de periodos | Implementada |
+| Condición específica por función | 02 | Validación Java y tablas específicas SQL | Implementada |
+| No solapar la misma función por persona | 02 | Comprobación de intervalos en `EmpleadoGestor` | Implementada en Java |
+| Recuperar función sin modificar historial | 02 | Nuevo periodo y nuevo identificador | Implementada |
+| Supervisor opcional y varios subordinados | 02 | FK autorreferente y relación en `Empleado` | Implementada |
+| Prohibir autosupervisión y ciclos | 02 | Recorrido de la cadena en `EmpleadoGestor` | Implementada en Java |
+| Jefatura distinta de supervisión | 02 | `TipoFuncion.JEFE` separado de `numeroSupervisor` | Implementada |
+
+Los ciclos futuros deben seguir rechazándose al asignar o cambiar un supervisor; no se exige historial de cambios de supervisión en este requerimiento.
+
 | Regla | Requerimiento | Mecanismo | Estado |
 |---|---|---|---|
 | El código de estación es único | 01 | Validación de `EstacionGestor` y PK SQL | Implementada |

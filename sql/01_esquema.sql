@@ -46,3 +46,72 @@ CREATE TABLE IF NOT EXISTS surtidores (
         CHECK (estado_servicio IN
                ('ACTIVO', 'AVERIADO', 'FUERA_DE_SERVICIO'))
 );
+
+CREATE TABLE IF NOT EXISTS empleados (
+    numero_interno INT NOT NULL,
+    documento_identidad VARCHAR(30) NOT NULL,
+    nombre VARCHAR(120) NOT NULL,
+    contacto VARCHAR(120) NOT NULL,
+    fecha_incorporacion DATE NOT NULL,
+    codigo_estacion VARCHAR(20) NOT NULL,
+    numero_supervisor INT NULL,
+    PRIMARY KEY (numero_interno),
+    UNIQUE KEY uq_empleado_documento (documento_identidad),
+    CONSTRAINT fk_empleado_estacion FOREIGN KEY (codigo_estacion)
+        REFERENCES estaciones (codigo) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_empleado_supervisor FOREIGN KEY (numero_supervisor)
+        REFERENCES empleados (numero_interno) ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT chk_empleado_numero CHECK (numero_interno > 0)
+);
+
+CREATE TABLE IF NOT EXISTS funciones_empleado (
+    id_funcion INT NOT NULL,
+    numero_interno INT NOT NULL,
+    tipo VARCHAR(30) NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NULL,
+    PRIMARY KEY (id_funcion),
+    CONSTRAINT fk_funcion_empleado FOREIGN KEY (numero_interno)
+        REFERENCES empleados (numero_interno) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT chk_funcion_tipo CHECK
+        (tipo IN ('CAJERO', 'EXPENDEDOR', 'RESPONSABLE_TIENDA', 'JEFE')),
+    CONSTRAINT chk_funcion_fechas CHECK
+        (fecha_fin IS NULL OR fecha_fin >= fecha_inicio)
+);
+
+CREATE TABLE IF NOT EXISTS funciones_cajero (
+    id_funcion INT NOT NULL,
+    limite_devolucion DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (id_funcion),
+    FOREIGN KEY (id_funcion) REFERENCES funciones_empleado (id_funcion)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT chk_cajero_limite CHECK (limite_devolucion >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS funciones_expendedor (
+    id_funcion INT NOT NULL,
+    numero_acreditacion VARCHAR(50) NOT NULL,
+    caducidad_acreditacion DATE NOT NULL,
+    PRIMARY KEY (id_funcion),
+    UNIQUE KEY uq_expendedor_acreditacion (numero_acreditacion),
+    FOREIGN KEY (id_funcion) REFERENCES funciones_empleado (id_funcion)
+        ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS funciones_responsable_tienda (
+    id_funcion INT NOT NULL,
+    presupuesto_compras DECIMAL(12,2) NOT NULL,
+    PRIMARY KEY (id_funcion),
+    FOREIGN KEY (id_funcion) REFERENCES funciones_empleado (id_funcion)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT chk_responsable_presupuesto CHECK (presupuesto_compras >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS funciones_jefe (
+    id_funcion INT NOT NULL,
+    nivel_autorizacion INT NOT NULL,
+    PRIMARY KEY (id_funcion),
+    FOREIGN KEY (id_funcion) REFERENCES funciones_empleado (id_funcion)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT chk_jefe_nivel CHECK (nivel_autorizacion > 0)
+);

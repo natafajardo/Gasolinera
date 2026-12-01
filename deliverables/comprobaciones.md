@@ -1,5 +1,11 @@
 # Comprobaciones
 
+## Empleados
+
+Se debe comprobar con almacenamiento JSON aislado: alta de empleado sin funciones; varias funciones distintas simultáneas; cierre y recuperación posterior; rechazo de solapamiento; supervisión múltiple; rechazo de autosupervisión y ciclos; y recarga desde `empleados.json` sin alterar clientes, pagos ni estaciones.
+
+`sql/04_comprobaciones.sql` incluye conteos, subordinados y periodos recuperados, además de operaciones manuales de error. La validación contra MySQL queda pendiente si no hay servidor disponible.
+
 ## Línea base y compilación
 
 - `javac -encoding UTF-8 -d <directorio-temporal> src/*.java`: correcto tras la implementación.

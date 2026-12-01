@@ -13,6 +13,7 @@ public class Menu {
     private final ClienteGestor clienteGestor;
     private final PagoGestor pagoGestor;
     private final EstacionGestor estacionGestor;
+    private final EmpleadoGestor empleadoGestor;
 
     private static final DateTimeFormatter
             FORMATO_FECHA =
@@ -24,7 +25,8 @@ public class Menu {
     public Menu(
             ClienteGestor clienteGestor,
             PagoGestor pagoGestor,
-            EstacionGestor estacionGestor) {
+            EstacionGestor estacionGestor,
+            EmpleadoGestor empleadoGestor) {
 
         this.scanner =
                 new Scanner(System.in);
@@ -37,6 +39,8 @@ public class Menu {
 
         this.estacionGestor =
                 estacionGestor;
+
+        this.empleadoGestor = empleadoGestor;
     }
 
     public void iniciar() {
@@ -87,6 +91,18 @@ public class Menu {
 
                 case 9:
                     retirarSurtidor();
+                    break;
+
+                case 10:
+                    registrarEmpleado();
+                    break;
+
+                case 11:
+                    listarEmpleados();
+                    break;
+
+                case 12:
+                    asignarSupervisor();
                     break;
 
                 case 0:
@@ -141,6 +157,15 @@ public class Menu {
 
         System.out.println(
                 "9. Retirar surtidor");
+
+        System.out.println(
+                "10. Dar de alta un empleado");
+
+        System.out.println(
+                "11. Listar empleados y funciones");
+
+        System.out.println(
+                "12. Asignar supervisor");
 
         System.out.println(
                 "0. Salir");
@@ -525,6 +550,53 @@ public class Menu {
             System.out.println("Surtidor retirado correctamente.");
         } catch (RuntimeException e) {
             System.out.println("No se pudo retirar el surtidor: " + e.getMessage());
+        }
+    }
+
+    private void registrarEmpleado() {
+        System.out.println("--- DAR DE ALTA EMPLEADO ---");
+        int numero = leerEntero("Número interno: ");
+        String documento = leerTextoObligatorio("Documento: ");
+        String nombre = leerTextoObligatorio("Nombre: ");
+        String contacto = leerTextoObligatorio("Contacto: ");
+        LocalDate incorporacion = leerFecha();
+        String estacion = leerTextoObligatorio("Código de estación: ");
+        try {
+            empleadoGestor.registrar(numero, documento, nombre, contacto,
+                    incorporacion, estacion);
+            System.out.println("Empleado registrado correctamente.");
+        } catch (RuntimeException e) {
+            System.out.println("No se pudo registrar el empleado: " + e.getMessage());
+        }
+    }
+
+    private void listarEmpleados() {
+        System.out.println("--- EMPLEADOS ---");
+        for (Empleado empleado : empleadoGestor.listar()) {
+            System.out.println(empleado.getNumeroInterno() + " - "
+                    + empleado.getNombre() + " - "
+                    + empleado.getCodigoEstacion() + " - supervisor: "
+                    + (empleado.getNumeroSupervisor() == null ? "ninguno" : empleado.getNumeroSupervisor()));
+            List<FuncionEmpleado> funciones = empleadoGestor.listarFunciones(empleado.getNumeroInterno());
+            for (FuncionEmpleado funcion : funciones) {
+                System.out.println("  " + funcion.getId() + " " + funcion.getTipo()
+                        + " (" + funcion.getInicio() + " - "
+                        + (funcion.getFin() == null ? "actual" : funcion.getFin()) + ")");
+            }
+        }
+    }
+
+    private void asignarSupervisor() {
+        int empleado = leerEntero("Número interno del empleado: ");
+        System.out.print("Número interno del supervisor (0 para retirar): ");
+        String texto = scanner.nextLine().trim();
+        try {
+            Integer supervisor = Integer.parseInt(texto);
+            empleadoGestor.asignarSupervisor(empleado,
+                    supervisor == 0 ? null : supervisor);
+            System.out.println("Supervisión actualizada.");
+        } catch (RuntimeException e) {
+            System.out.println("No se pudo actualizar la supervisión: " + e.getMessage());
         }
     }
 
